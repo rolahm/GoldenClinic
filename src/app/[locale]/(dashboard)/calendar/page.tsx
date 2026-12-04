@@ -303,6 +303,7 @@ export default async function CalendarPage({
           locale={locale}
           filter={filter}
           bookable={desk}
+          selected={date}
         />
       ) : null}
     </>

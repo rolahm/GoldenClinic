@@ -215,7 +215,8 @@
     "lowerJaw": "Lower jaw",
     "selectTooth": "Tap a tooth to update it or add it to the treatment plan",
     "unsaved": "Unsaved changes",
-    "chooseAccount": "Choose your account to continue"
+    "chooseAccount": "Choose your account to continue",
+    "openDay": "Open day"
   },
   "lab": {
     "nav": "Lab",
