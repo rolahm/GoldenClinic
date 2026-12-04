@@ -16,7 +16,7 @@ import {
   setAppointmentStatus,
   type AppointmentStatus,
 } from "@/server/appointments";
-import { savePackage, saveService } from "@/server/catalog";
+import { deletePackage, deleteService, savePackage, saveService } from "@/server/catalog";
 import { addNote, addPlanItem, saveTeeth, setPlanItemStatus } from "@/server/clinical";
 import {
   billPlanItem,
@@ -386,12 +386,31 @@ export async function packageAction(_prev: ActionState, formData: FormData): Pro
   const price = majorToMinor(String(formData.get("price") || ""));
   const sessions = Number(formData.get("sessionCount") || "");
   if (price === null || !Number.isInteger(sessions)) return { error: "invalid" };
+  const id = String(formData.get("packageId") || "") || undefined;
   const result = await savePackage(actor, {
+    id,
     name: String(formData.get("name") || ""),
     serviceId: String(formData.get("serviceId") || ""),
     sessionCount: sessions,
     priceMinor: price,
+    active: id ? formData.get("active") === "on" : true,
   });
+  if ("error" in result) return result;
+  await settle("/catalog");
+  return null;
+}
+
+export async function deleteServiceAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await getActor();
+  const result = await deleteService(actor, String(formData.get("serviceId") || ""));
+  if ("error" in result) return result;
+  await settle("/catalog");
+  return null;
+}
+
+export async function deletePackageAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await getActor();
+  const result = await deletePackage(actor, String(formData.get("packageId") || ""));
   if ("error" in result) return result;
   await settle("/catalog");
   return null;
