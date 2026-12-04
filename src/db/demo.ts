@@ -28,12 +28,18 @@ import { CLINIC_A, CLINIC_B, DEFAULT_ROOMS, ORG_ID } from "./seed";
 
 type Kind = "dental" | "aesthetic";
 
+/**
+ * On a deployed site the example staff get addresses that can never receive
+ * mail, so nobody can sign up as one of them.
+ */
+const MAIL = process.env.NODE_ENV === "production" ? "example.invalid" : "golden.clinic";
+
 /** Example staff. The ids are fixed so the dev login keeps working across reseeds. */
 const AMEER = {
   id: "33333333-3333-4333-8333-333333333331",
   membershipId: "44444444-4444-4444-8444-444444444441",
   name: "أمير",
-  email: "owner@golden.clinic",
+  email: `owner@${MAIL}`,
   role: "owner" as const,
   kind: "dental" as Kind | null,
   // The owner is a dentist who also takes aesthetic appointments.
@@ -46,7 +52,7 @@ const SEREEN = {
   id: "33333333-3333-4333-8333-333333333332",
   membershipId: "44444444-4444-4444-8444-444444444442",
   name: "سيرين",
-  email: "desk@golden.clinic",
+  email: `desk@${MAIL}`,
   role: "secretary" as const,
   kind: null as Kind | null,
   treatsBoth: false,
@@ -58,7 +64,7 @@ const NASHWA = {
   id: "33333333-3333-4333-8333-333333333333",
   membershipId: "44444444-4444-4444-8444-444444444443",
   name: "نشوى",
-  email: "dentist@golden.clinic",
+  email: `dentist@${MAIL}`,
   role: "clinician" as const,
   kind: "dental" as Kind | null,
   treatsBoth: false,
@@ -70,7 +76,7 @@ const MOHAMMAD = {
   id: "33333333-3333-4333-8333-333333333334",
   membershipId: "44444444-4444-4444-8444-444444444444",
   name: "محمد",
-  email: "laser@golden.clinic",
+  email: `laser@${MAIL}`,
   role: "clinician" as const,
   kind: "aesthetic" as Kind | null,
   treatsBoth: false,
@@ -83,7 +89,7 @@ const REEM = {
   id: "33333333-3333-4333-8333-333333333335",
   membershipId: "44444444-4444-4444-8444-444444444445",
   name: "ريم",
-  email: "desk.haifa@golden.clinic",
+  email: `desk.haifa@${MAIL}`,
   role: "secretary" as const,
   kind: null as Kind | null,
   treatsBoth: false,
@@ -153,7 +159,7 @@ const LANA = {
   id: "33333333-3333-4333-8333-333333333336",
   membershipId: "44444444-4444-4444-8444-444444444446",
   name: "لانا",
-  email: "lab@golden.clinic",
+  email: `lab@${MAIL}`,
 };
 
 type LabStep = (typeof labOrders.$inferSelect)["status"];

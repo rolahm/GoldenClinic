@@ -106,20 +106,22 @@ async function resolveUserId() {
       .limit(1);
     if (!org[0]) return null;
     const userId = crypto.randomUUID();
-    const membershipId = crypto.randomUUID();
-    await db.insert(users).values({
-      id: userId,
-      clerkUserId: session.userId,
-      email,
-      name: clerkUser?.fullName || email,
+    const organizationId = org[0].id;
+    const clerkUserId = session.userId;
+    // The first page after signing in sends several requests together; only one of them creates the owner.
+    const created = await db.transaction(async (tx) => {
+      const added = await tx
+        .insert(users)
+        .values({ id: userId, clerkUserId, email, name: clerkUser?.fullName || email })
+        .onConflictDoNothing()
+        .returning({ id: users.id });
+      if (!added[0]) return null;
+      await tx.insert(memberships).values({ id: crypto.randomUUID(), userId, organizationId, role: "owner" });
+      return userId;
     });
-    await db.insert(memberships).values({
-      id: membershipId,
-      userId,
-      organizationId: org[0].id,
-      role: "owner",
-    });
-    return userId;
+    if (created) return created;
+    const winner = await db.select({ id: users.id }).from(users).where(eq(users.clerkUserId, clerkUserId)).limit(1);
+    return winner[0]?.id ?? null;
   }
 
   if (!allowsDevLogin()) return null;
