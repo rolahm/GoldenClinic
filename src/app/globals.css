@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f7f2e9;
+  --foreground: #2a2018;
+  --card: #fffdf8;
+  --sunken: #f2eadc;
+  --line: #e7dcc9;
+  --muted: #76685a;
+  --faint: #a3927e;
+  --gold: #946a22;
+  --gold-bright: #cda452;
+  --gold-soft: #f5ead2;
+  --ink: #221912;
+  --ink-soft: #33271c;
+  --danger: #b0443a;
+  --danger-soft: #fbe9e6;
+  --ok: #2c7a54;
+  --ok-soft: #e2f2e8;
+  --info: #5a5da6;
+  --info-soft: #ebecf8;
+  --dental: #2b7a94;
+  --dental-soft: #e0f0f4;
+  --aesthetic: #b25570;
+  --aesthetic-soft: #f9e7ec;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-gold-soft: var(--gold-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-dental: var(--dental);
+  --color-dental-soft: var(--dental-soft);
+  --color-aesthetic: var(--aesthetic);
+  --color-aesthetic-soft: var(--aesthetic-soft);
+  --font-sans: var(--font-geist), var(--font-arabic), var(--font-hebrew), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), var(--font-arabic), var(--font-hebrew), ui-serif, serif;
+  --shadow-soft: 0 1px 2px rgb(74 52 20 / 0.05), 0 12px 32px -18px rgb(74 52 20 / 0.2);
+  --shadow-lift: 0 2px 6px rgb(74 52 20 / 0.08), 0 28px 56px -24px rgb(74 52 20 / 0.35);
+  --animate-sheet: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background:
+    radial-gradient(1100px 420px at 85% -120px, #fbf1d8 0%, transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+button,
+select,
+summary,
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]) {
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--gold-bright);
+  width: 1rem;
+  height: 1rem;
+}
+
+::selection {
+  background: var(--gold-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(34 25 18 / 0.5);
+  backdrop-filter: blur(4px);
+}
+
+/* Locks the page behind an open sheet. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
