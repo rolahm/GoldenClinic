@@ -28,6 +28,7 @@ export const errorCodes = [
   "package_used",
   "package_sessions",
   "in_use",
+  "patient_busy",
 ] as const;
 
 export type ErrorCode = (typeof errorCodes)[number];

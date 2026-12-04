@@ -21,6 +21,8 @@ export default async function proxy(request: NextRequest) {
       "/",
       "/:locale/sign-in(.*)",
       "/:locale/sign-up(.*)",
+      // The booking assistant is not a signed-in person; these routes check its key themselves.
+      "/api/booking(.*)",
     ]);
     const handler = clerkMiddleware(async (auth, req) => {
       if (!isPublic(req)) await auth.protect();

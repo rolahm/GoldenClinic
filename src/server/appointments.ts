@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, gte, inArray, lt, ne } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import { getDb, type AppDatabase } from "@/db";
 import {
   appointments,
@@ -146,7 +146,7 @@ async function syncVisitCharge(
 }
 
 /** Everyone who treats patients, one row per branch they work in. */
-export async function listClinicians(actor: Actor) {
+export async function listClinicians(actor: Pick<Actor, "organizationId">) {
   const db = await getDb();
   const people = await db
     .select({
@@ -246,7 +246,10 @@ export async function listSchedule(
  * branch's zone. A clinician can work in several branches, so every branch
  * counts. Carries no patient details.
  */
-export async function listBusy(actor: Actor, day: string): Promise<Busy[] | null> {
+export async function listBusy(
+  actor: { organizationId: string; activeClinic: { timezone: string } },
+  day: string,
+): Promise<Busy[] | null> {
   const zone = actor.activeClinic.timezone;
   const span = dayWindow(day, zone);
   if (!span) return null;
@@ -291,8 +294,20 @@ type BookingInput = {
   notes: string;
 };
 
+/** Where an appointment is booked and on whose behalf; `userId` is null when no staff member made it. */
+export type BookingScope = {
+  organizationId: string;
+  activeClinic: { id: string; timezone: string };
+  userId: string | null;
+};
+
+/** Makes other bookings for the same clinician or patient wait until this one has finished. */
+async function holdTurn(tx: AppDatabase, id: string) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${id}))`);
+}
+
 /** A room in use at the active branch that fits the department, or null. */
-async function bookableRoom(db: AppDatabase, actor: Actor, roomId: string, kind: DepartmentKind) {
+async function bookableRoom(db: AppDatabase, actor: BookingScope, roomId: string, kind: DepartmentKind) {
   const found = await db
     .select({ id: rooms.id })
     .from(rooms)
@@ -313,6 +328,19 @@ export async function bookAppointment(
   input: BookingInput,
 ): Promise<{ id: string } | { error: ErrorCode }> {
   if (!canManageFrontDesk(actor)) return fail("forbidden");
+  return createAppointment(actor, input);
+}
+
+/**
+ * Books without asking who is allowed to; the caller has settled that.
+ * With `oncePerPatient` a patient cannot hold two appointments at one time:
+ * asking again for the very same visit answers with the one already booked.
+ */
+export async function createAppointment(
+  actor: BookingScope,
+  input: BookingInput,
+  options: { oncePerPatient?: boolean } = {},
+): Promise<{ id: string; already?: true } | { error: ErrorCode }> {
   const startsAt = zonedLocalToUtc(input.startsAtLocal, actor.activeClinic.timezone);
   if (!startsAt || !input.patientId || !input.clinicianMembershipId) return fail("missing");
 
@@ -387,33 +415,56 @@ export async function bookAppointment(
   if (!service[0] || service[0].departmentKind !== input.departmentKind) return fail("invalid");
 
   const endsAt = new Date(startsAt.getTime() + service[0].durationMinutes * 60_000);
-  if (await overlaps(db, { clinicianMembershipId: clinician.membershipId }, startsAt, endsAt)) return fail("overlap");
   let roomId: string | null = null;
   if (input.roomId) {
     const room = await bookableRoom(db, actor, input.roomId, input.departmentKind);
     if (!room) return fail("wrong_department");
-    if (await overlaps(db, { roomId: room.id }, startsAt, endsAt)) return fail("room_busy");
     roomId = room.id;
   }
 
-  const id = crypto.randomUUID();
-  await db.insert(appointments).values({
-    id,
-    organizationId: actor.organizationId,
-    clinicId: actor.activeClinic.id,
-    patientId: input.patientId,
-    clinicianMembershipId: clinician.membershipId,
-    departmentId: department[0].id,
-    serviceId: service[0].id,
-    patientPackageId,
-    roomId,
-    startsAt,
-    endsAt,
-    status: "confirmed",
-    notes: input.notes.trim(),
-    createdBy: actor.userId,
+  // The desk and the booking assistant can ask for the same time at the same moment.
+  // Checking and saving happen in one turn, so only the first of them gets it.
+  return withTx(db, async (tx) => {
+    if (options.oncePerPatient) {
+      await holdTurn(tx, input.patientId);
+      const own = await tx
+        .select({ id: appointments.id, startsAt: appointments.startsAt, serviceId: appointments.serviceId })
+        .from(appointments)
+        .where(
+          and(
+            eq(appointments.patientId, input.patientId),
+            lt(appointments.startsAt, endsAt),
+            gt(appointments.endsAt, startsAt),
+            inArray(appointments.status, [...BLOCKING]),
+          ),
+        );
+      const same = own.find((row) => row.startsAt.getTime() === startsAt.getTime() && row.serviceId === service[0].id);
+      if (same) return { id: same.id, already: true as const };
+      if (own.length > 0) return fail("patient_busy");
+    }
+    await holdTurn(tx, clinician.membershipId);
+    if (await overlaps(tx, { clinicianMembershipId: clinician.membershipId }, startsAt, endsAt)) return fail("overlap");
+    if (roomId && (await overlaps(tx, { roomId }, startsAt, endsAt))) return fail("room_busy");
+
+    const id = crypto.randomUUID();
+    await tx.insert(appointments).values({
+      id,
+      organizationId: actor.organizationId,
+      clinicId: actor.activeClinic.id,
+      patientId: input.patientId,
+      clinicianMembershipId: clinician.membershipId,
+      departmentId: department[0].id,
+      serviceId: service[0].id,
+      patientPackageId,
+      roomId,
+      startsAt,
+      endsAt,
+      status: "confirmed",
+      notes: input.notes.trim(),
+      createdBy: actor.userId,
+    });
+    return { id };
   });
-  return { id };
 }
 
 export async function setAppointmentStatus(

@@ -321,6 +321,7 @@
     "visit_paid": "The status cannot be changed after a payment was recorded for this appointment",
     "package_used": "A package cannot be deleted after the patient attended sessions from it",
     "package_sessions": "The number of sessions is lower than the sessions the patient already attended",
-    "over_amount": "The amount is more than what is left on this treatment"
+    "over_amount": "The amount is more than what is left on this treatment",
+    "patient_busy": "This patient already has an appointment at that time."
   }
 }

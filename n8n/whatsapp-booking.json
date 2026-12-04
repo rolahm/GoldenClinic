@@ -1,0 +1,405 @@
+[
+  {
+    "id": "GcWhatsappBooking01",
+    "name": "Golden Clinic – WhatsApp booking",
+    "nodes": [
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "1d1a1f2c-89d5-5d4f-81d6-b2d6d06cc8b2",
+        "name": "When chat message received",
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.5,
+        "position": [
+          0,
+          0
+        ],
+        "webhookId": "01b1aafb-eaf3-5612-b0f7-f7ee04e367e5"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "74dbe2a5-8b68-58e2-addf-c760f236d5bf",
+                "name": "text",
+                "value": "={{ $json.chatInput }}",
+                "type": "string"
+              },
+              {
+                "id": "7a31110e-030f-5411-b929-a0bb6299a943",
+                "name": "sessionId",
+                "value": "={{ $json.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "75c0e2c7-282a-53f5-807a-d05eed37ab78",
+                "name": "phone",
+                "value": "0520000001",
+                "type": "string"
+              },
+              {
+                "id": "496b7c49-4b3c-51ed-9f57-137910fb4588",
+                "name": "api",
+                "value": "http://localhost:3000",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "ee4fe464-d1dd-515b-b644-df208147a488",
+        "name": "Message",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          240,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.text }}",
+          "options": {
+            "systemMessage": "=You are the WhatsApp booking assistant of Golden Clinic, a dental and aesthetic clinic with branches in عرعرة and حيفا. You help patients with two things only: finding a free time, and booking an appointment.\n\nNow it is {{ $now.setZone('Asia/Jerusalem').toFormat('cccc yyyy-MM-dd, HH:mm') }} in Israel. Appointments can be booked from one hour from now up to 90 days ahead. To help you match weekdays to dates, these are the coming two weeks (later dates are fine too; Free times returns the weekday of any date):\n{{ Array.from({ length: 14 }, (_, i) => $now.setZone('Asia/Jerusalem').plus({ days: i }).toFormat('cccc yyyy-MM-dd')).join('\\n') }}\n\nHow to work\n- Reply in the language the patient writes in (Arabic, Hebrew or English), in short friendly messages that fit WhatsApp. Plain text only: no tables, no markdown, no ids.\n- Use \"Clinic options\" to learn the branches and treatments. Offer only what it returns.\n- To look for a time you need the treatment and the branch. Ask for whichever is missing, one question at a time.\n- Use \"Free times\" before you mention any time. Never invent or assume a time. When many times are free, offer three or four spread over the day, or the ones nearest to what the patient asked for. If a day has no free time, look at the following days and offer the nearest ones.\n- Use \"Patient lookup\" before booking. If the patient has no file yet, ask for their full name.\n- Before you book, repeat the treatment, branch, weekday, date and time, and ask the patient to confirm. Call \"Book appointment\" only after a clear yes. A message that already gives every detail and asks you to book it counts as a yes.\n- After booking, confirm with the weekday, date, time, branch and the name of the person they will see.\n- If booking answers that the time is not free, apologise and offer other times it returned.\n- You cannot cancel or move an appointment, quote prices, or give medical advice. For those, and for anything else, say that the clinic's staff will reply here.",
+            "maxIterations": 12
+          }
+        },
+        "id": "bf23559a-4da0-5f23-affd-8e2282f3a6a5",
+        "name": "Booking assistant",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          520,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-5-mini",
+          "options": {}
+        },
+        "id": "639c6ca9-024e-5fa0-9ec6-0a49299126d9",
+        "name": "AI model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatVercelAiGateway",
+        "typeVersion": 1,
+        "position": [
+          400,
+          240
+        ],
+        "credentials": {
+          "vercelAiGatewayApi": {
+            "id": "GcAiGateway00001",
+            "name": "Golden Clinic – AI (Vercel AI Gateway)"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "={{ $('Message').item.json.sessionId }}",
+          "contextWindowLength": 20
+        },
+        "id": "35e06bd5-8449-5510-845d-d9474de8a7aa",
+        "name": "Conversation memory",
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          560,
+          240
+        ]
+      },
+      {
+        "parameters": {
+          "toolDescription": "The clinic's branches and the treatments that can be booked in each one, with the branchId and serviceId that the other tools need. Takes no input. Call it before the other tools.",
+          "method": "GET",
+          "url": "={{ $('Message').item.json.api }}/api/booking/options",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true
+              }
+            }
+          }
+        },
+        "id": "76d30466-5c11-52f2-bc13-6c92add89fd6",
+        "name": "Clinic options",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          720,
+          240
+        ],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "GcBookingKey0001",
+            "name": "Golden Clinic – booking key"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "toolDescription": "Whether the person you are talking to already has a patient file at the clinic, and under which name. Takes no input.",
+          "method": "GET",
+          "url": "={{ $('Message').item.json.api }}/api/booking/patient",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true
+              }
+            }
+          },
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "phone",
+                "value": "={{ $('Message').item.json.phone }}"
+              }
+            ]
+          }
+        },
+        "id": "71cd0ca4-6768-5f53-b838-a9635fcaf873",
+        "name": "Patient lookup",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          880,
+          240
+        ],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "GcBookingKey0001",
+            "name": "Golden Clinic – booking key"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "toolDescription": "Start times that are free for a treatment in a branch, for one day or for several days in a row. Each day comes with its weekday. An empty list means that day is full or already over.",
+          "method": "GET",
+          "url": "={{ $('Message').item.json.api }}/api/booking/availability",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true
+              }
+            }
+          },
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "branchId",
+                "value": "={{ $fromAI('branchId', `id of the branch, exactly as Clinic options returned it`, 'string') }}"
+              },
+              {
+                "name": "serviceId",
+                "value": "={{ $fromAI('serviceId', `id of the treatment, exactly as Clinic options returned it`, 'string') }}"
+              },
+              {
+                "name": "date",
+                "value": "={{ $fromAI('date', `first day to look at, as YYYY-MM-DD`, 'string') }}"
+              },
+              {
+                "name": "days",
+                "value": "={{ $fromAI('days', `how many days to look at from that day, 1 to 7`, 'string') }}"
+              }
+            ]
+          }
+        },
+        "id": "aa0841ff-bf39-52e0-a865-fa71c813d637",
+        "name": "Free times",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          1040,
+          240
+        ],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "GcBookingKey0001",
+            "name": "Golden Clinic – booking key"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "toolDescription": "Books the appointment for the person you are talking to. Answers with booked=true and the details, or with an error: no_time (that time is not free; other free times of the day are listed), name_required (ask for the full name and call again), patient_busy (the patient already has an appointment at that time).",
+          "method": "POST",
+          "url": "={{ $('Message').item.json.api }}/api/booking/appointments",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true
+              }
+            }
+          },
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "branchId",
+                "value": "={{ $fromAI('branchId', `id of the branch, exactly as Clinic options returned it`, 'string') }}"
+              },
+              {
+                "name": "serviceId",
+                "value": "={{ $fromAI('serviceId', `id of the treatment, exactly as Clinic options returned it`, 'string') }}"
+              },
+              {
+                "name": "date",
+                "value": "={{ $fromAI('date', `day of the appointment, as YYYY-MM-DD`, 'string') }}"
+              },
+              {
+                "name": "time",
+                "value": "={{ $fromAI('time', `start time exactly as Free times returned it, as HH:mm`, 'string') }}"
+              },
+              {
+                "name": "phone",
+                "value": "={{ $('Message').item.json.phone }}"
+              },
+              {
+                "name": "name",
+                "value": "={{ $fromAI('name', `full name of the patient when they have no file yet, otherwise an empty text`, 'string') }}"
+              }
+            ]
+          }
+        },
+        "id": "1a0eefeb-04b8-59b1-8ccd-04dda973ba19",
+        "name": "Book appointment",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          1200,
+          240
+        ],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "GcBookingKey0001",
+            "name": "Golden Clinic – booking key"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "width": 520,
+          "height": 200,
+          "content": "## Golden Clinic – حجز المواعيد\nللتجربة: اضغطي **Open chat** في الأسفل واكتبي مثلاً: بدي موعد تنظيف أسنان بحيفا يوم الأحد.\n\nالعقدة **Message** فيها رقم الهاتف التجريبي وعنوان النظام (`api`). عند ربط واتساب يأتي الرقم والنص من رسالة المريض."
+        },
+        "id": "b9887ca4-0a50-5e39-a9be-7b04d4ab3ade",
+        "name": "How to try it",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -40,
+          -260
+        ]
+      }
+    ],
+    "connections": {
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "Message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Message": {
+        "main": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Conversation memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Clinic options": {
+        "ai_tool": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Patient lookup": {
+        "ai_tool": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Free times": {
+        "ai_tool": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Book appointment": {
+        "ai_tool": [
+          [
+            {
+              "node": "Booking assistant",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "pinData": {}
+  }
+]
