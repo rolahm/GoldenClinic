@@ -3,9 +3,9 @@ import "server-only";
 import { mkdir } from "node:fs/promises";
 import path from "path";
 import { PGlite } from "@electric-sql/pglite";
-import { neon } from "@neondatabase/serverless";
-import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
-import { migrate as migrateNeon } from "drizzle-orm/neon-http/migrator";
+import { Pool } from "@neondatabase/serverless";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
+import { migrate as migrateNeon } from "drizzle-orm/neon-serverless/migrator";
 import { drizzle as drizzlePglite, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
 import * as schema from "./schema";
@@ -32,7 +32,11 @@ async function openDb(): Promise<AppDatabase> {
   const folder = path.join(process.cwd(), "drizzle");
   const url = process.env.DATABASE_URL;
   if (url) {
-    const db = drizzleNeon(neon(url), { schema });
+    // A pooled connection rather than one HTTP call per query: changing a visit and its
+    // charge has to happen in one transaction, which the HTTP driver cannot do.
+    const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 20_000 });
+    pool.on("error", (error: Error) => console.error("Database connection dropped:", error));
+    const db = drizzleNeon(pool, { schema });
     await migrateNeon(db, { migrationsFolder: folder });
     await seed(db as unknown as AppDatabase);
     await seedExamples(db as unknown as AppDatabase, false);

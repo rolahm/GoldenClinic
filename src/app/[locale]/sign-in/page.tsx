@@ -32,7 +32,8 @@ export default async function SignInPage({
     return (
       <Frame>
         <div className="grid justify-items-center">
-          <SignIn />
+          {/* Every step stays on this one address: the page is not a catch-all route. */}
+          <SignIn routing="hash" />
         </div>
       </Frame>
     );

@@ -13,7 +13,7 @@ export default async function SignUpPage({ params }: { params: Promise<{ locale:
   const { SignUp } = await import("@clerk/nextjs");
   return (
     <main className="grid min-h-screen place-items-center p-6">
-      <SignUp />
+      <SignUp routing="hash" />
     </main>
   );
 }

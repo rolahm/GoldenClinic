@@ -12,6 +12,9 @@ function localize(request: NextRequest) {
 }
 
 export default async function proxy(request: NextRequest) {
+  // API routes are not localized. With Clerk they still pass through here,
+  // because a route can only ask Clerk who is signed in after Clerk has seen the request.
+  const api = request.nextUrl.pathname.startsWith("/api/");
   if (process.env.CLERK_SECRET_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
     const { clerkMiddleware, createRouteMatcher } = await import("@clerk/nextjs/server");
     const isPublic = createRouteMatcher([
@@ -21,13 +24,13 @@ export default async function proxy(request: NextRequest) {
     ]);
     const handler = clerkMiddleware(async (auth, req) => {
       if (!isPublic(req)) await auth.protect();
-      return localize(req);
+      return api ? NextResponse.next() : localize(req);
     });
     return handler(request, {} as never);
   }
-  return localize(request);
+  return api ? NextResponse.next() : localize(request);
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|.*\\..*).*)"],
+  matcher: ["/((?!_next|api|.*\\..*).*)", "/api/:path*"],
 };

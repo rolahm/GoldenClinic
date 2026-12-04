@@ -27,7 +27,10 @@ function statusOf(error: unknown): number | null {
  * the box that was dictated into, for the person to check and save as usual.
  */
 export async function transcribeRecording(audio: Uint8Array): Promise<{ text: string } | { error: ErrorCode }> {
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) return fail("voice_not_ready");
+  // On Vercel the gateway is reached with the project's own identity, so no key is needed there.
+  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN && !process.env.VERCEL) {
+    return fail("voice_not_ready");
+  }
   if (audio.byteLength === 0) return fail("voice_empty");
   if (audio.byteLength > MAX_VOICE_BYTES) return fail("voice_too_long");
   try {
