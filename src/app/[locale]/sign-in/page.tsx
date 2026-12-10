@@ -50,7 +50,7 @@ export default async function SignInPage({
   const accounts = await listDevAccounts();
   return (
     <Frame>
-      <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight">{t("signIn")}</h1>
+      <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{t("signIn")}</h1>
       <p className="mt-2 text-muted">{t("chooseAccount")}</p>
       {code ? (
         <p
@@ -94,13 +94,13 @@ async function Frame({ children }: { children: ReactNode }) {
   const meta = await getTranslations("meta");
   return (
     <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <section className="hidden flex-col justify-between bg-ink bg-[radial-gradient(700px_420px_at_20%_0%,rgb(205_164_82/0.3),transparent_70%)] p-12 text-white lg:flex">
+      <section className="hidden flex-col justify-between bg-ink bg-[radial-gradient(700px_420px_at_20%_0%,rgb(205_164_82/0.32),transparent_70%),radial-gradient(540px_380px_at_90%_100%,rgb(178_85_112/0.12),transparent_70%)] p-12 text-white lg:flex">
         <div className="flex items-center gap-3">
           <BrandMark />
           <p className="font-display text-2xl font-semibold">{meta("title")}</p>
         </div>
         <div>
-          <p className="max-w-md font-display text-5xl leading-[1.15] font-semibold text-[#f0cf88]">{meta("title")}</p>
+          <p className="max-w-md bg-linear-to-br from-[#f3d994] via-[#e3bd6b] to-[#c49a45] bg-clip-text font-display text-5xl leading-[1.15] font-semibold text-transparent">{meta("title")}</p>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-[#cfc2ae]">{meta("description")}</p>
           <div className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2">

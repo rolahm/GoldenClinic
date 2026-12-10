@@ -163,7 +163,7 @@ export default async function RevenuePage({
       <div className="grid gap-3 lg:grid-cols-4">
         <div className="rounded-2xl bg-ink bg-[radial-gradient(420px_200px_at_100%_0%,rgb(205_164_82/0.28),transparent_70%)] p-5 text-white shadow-lift lg:col-span-2">
           <p className="text-xs font-medium text-[#cfc2ae]">{t("collected")}</p>
-          <p className="tabular mt-1 text-4xl leading-tight font-semibold text-[#f0cf88]">{price(total)}</p>
+          <p className="tabular mt-1 text-3xl leading-tight font-semibold text-[#f0cf88] sm:text-4xl">{price(total)}</p>
           <p className="mt-1 text-xs text-[#cfc2ae]">{t("paymentsCount", { count: payments.length })}</p>
         </div>
         <Stat label={t("dental")} value={price(byKind.dental)} icon={<Stethoscope aria-hidden />} tone="dental" />

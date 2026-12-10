@@ -432,7 +432,7 @@ export default async function PatientPage({
         <div className="flex flex-wrap items-start gap-4">
           <Avatar name={patient.fullName} size="lg" />
           <div className="min-w-0 flex-1 basis-40">
-            <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight">{patient.fullName}</h1>
+            <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight lg:text-4xl">{patient.fullName}</h1>
             <div className="mt-2 flex flex-wrap gap-2">
               <a href={`tel:${patient.phone}`} title={t("call")} className="transition hover:brightness-95">
                 <Chip icon={<Phone aria-hidden />}>

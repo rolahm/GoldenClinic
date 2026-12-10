@@ -43,3 +43,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local helper scripts and logs (machine-specific)
+*.command
+.start-log.txt
+.n8n-log.txt
+.cf-log.txt
+fix-db.mjs
+Claude outputs/

@@ -1,14 +1,15 @@
-import { Building2, DoorOpen, Mail, MapPin, Pencil, Plus, TrendingUp, UserPlus, Users, Wallet, X } from "lucide-react";
+import { Building2, DoorOpen, Image as ImageIcon, Mail, MapPin, Pencil, Plus, TrendingUp, UserPlus, Users, Wallet, X } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getActor } from "@/lib/auth";
 import { nextStaffColor, STAFF_COLORS, staffColorKey } from "@/lib/colors";
 import { canManageStaff, departmentsTreated, jobOf } from "@/lib/permissions";
 import { Avatar, Card, Chip, DeptBadge, Forbidden, PageHeader } from "@/components/bits";
+import { BrandMark } from "@/components/brand";
 import { Sheet } from "@/components/sheet";
 import { StaffForm } from "@/components/staff-form";
 import { btn, controlClass, iconButtonClass } from "@/components/styles";
 import { ActionForm, Field, SubmitButton } from "@/components/ui";
-import { removeRoomAction, renameClinicAction, roomAction } from "@/server/actions";
+import { orgLogoAction, removeRoomAction, renameClinicAction, roomAction } from "@/server/actions";
 import { listRooms } from "@/server/rooms";
 import { listStaff } from "@/server/staff";
 
@@ -130,6 +131,42 @@ export default async function StaffPage() {
             })}
           </ul>
         </Card>
+
+        {actor.role === "owner" ? (
+          <Card title={t("orgLogo")} icon={<ImageIcon aria-hidden />}>
+            <div className="flex flex-wrap items-center gap-4">
+              {actor.organizationLogoUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element -- small owner-uploaded file */
+                <img
+                  src={actor.organizationLogoUrl}
+                  alt={actor.organizationName}
+                  className="h-14 w-auto max-w-48 rounded-xl bg-ink object-contain"
+                />
+              ) : (
+                <BrandMark />
+              )}
+              <ActionForm action={orgLogoAction} className="flex flex-1 flex-wrap items-end gap-2">
+                <Field label={t("orgLogo")} className="min-w-56 flex-1">
+                  <input
+                    className={controlClass}
+                    type="file"
+                    name="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    required
+                  />
+                </Field>
+                <SubmitButton label={t("save")} pendingLabel={t("saving")} tone="ghost" />
+              </ActionForm>
+              {actor.organizationLogoUrl ? (
+                <ActionForm action={orgLogoAction}>
+                  <input type="hidden" name="remove" value="1" />
+                  <SubmitButton label={t("removeLogo")} pendingLabel={t("saving")} tone="danger" size="sm" />
+                </ActionForm>
+              ) : null}
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-faint">{t("logoHint")}</p>
+          </Card>
+        ) : null}
 
         <Card title={t("branches")} icon={<Building2 aria-hidden />}>
           <div className="grid gap-6 divide-y divide-line [&>*:not(:first-child)]:pt-6">

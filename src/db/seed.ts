@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { AppDatabase } from "./index";
 import { clinics, departments, organizations, packages, rooms, services } from "./schema";
 
@@ -29,13 +29,21 @@ export async function seed(db: AppDatabase) {
     .from(organizations)
     .where(eq(organizations.slug, "golden"))
     .limit(1);
-  if (existing.length > 0) return;
+  if (existing.length > 0) {
+    // Databases seeded before logos existed: set it once; an owner's removal ("") stays.
+    await db
+      .update(organizations)
+      .set({ logoUrl: "/logos/golden.png" })
+      .where(and(eq(organizations.slug, "golden"), isNull(organizations.logoUrl)));
+    return;
+  }
 
   await db.insert(organizations).values({
     id: ORG_ID,
     slug: "golden",
     name: "Golden Clinic",
     currency: "ILS",
+    logoUrl: "/logos/golden.png",
   });
 
   await db.insert(clinics).values([

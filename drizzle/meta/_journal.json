@@ -71,6 +71,20 @@
       "when": 1796407360652,
       "tag": "0009_note_body_only",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796656041745,
+      "tag": "0010_org_logo",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796678455583,
+      "tag": "0011_wa_messages",
+      "breakpoints": true
     }
   ]
 }

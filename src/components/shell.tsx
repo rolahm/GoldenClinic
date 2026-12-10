@@ -59,20 +59,34 @@ export async function Shell({ actor, children }: { actor: Actor; children: React
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-ink bg-[radial-gradient(520px_280px_at_50%_-80px,rgb(205_164_82/0.22),transparent_70%)] p-4 text-white lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-white/5 bg-ink bg-[radial-gradient(520px_280px_at_50%_-80px,rgb(205_164_82/0.26),transparent_70%),radial-gradient(420px_320px_at_0%_110%,rgb(178_85_112/0.1),transparent_70%)] p-4 text-white lg:flex">
         <div className="flex items-center gap-3 px-2 pt-2">
-          <BrandMark />
-          <div className="min-w-0">
-            <p className="truncate font-display text-xl leading-tight font-semibold">{actor.organizationName}</p>
-            <p className="truncate text-xs text-[#b9aa93]">{actor.activeClinic.name}</p>
-          </div>
+          {actor.organizationLogoUrl ? (
+            <div className="min-w-0">
+              {/* eslint-disable-next-line @next/next/no-img-element -- small owner-uploaded file */}
+              <img
+                src={actor.organizationLogoUrl}
+                alt={actor.organizationName}
+                className="h-16 w-auto max-w-full rounded-xl object-contain"
+              />
+              <p className="mt-1.5 truncate px-1 text-xs text-[#b9aa93]">{actor.activeClinic.name}</p>
+            </div>
+          ) : (
+            <>
+              <BrandMark />
+              <div className="min-w-0">
+                <p className="truncate bg-linear-to-br from-[#f3d994] to-[#cda452] bg-clip-text font-display text-xl leading-tight font-semibold text-transparent">{actor.organizationName}</p>
+                <p className="truncate text-xs text-[#b9aa93]">{actor.activeClinic.name}</p>
+              </div>
+            </>
+          )}
         </div>
         <nav className="mt-8 grid gap-1">
           {links.map((link) => (
             <NavLink key={link.href} {...link} variant="side" />
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-2xl bg-white/5 p-3">
+        <div className="mt-auto flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
           <Avatar name={actor.name} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{actor.name}</p>
@@ -88,10 +102,21 @@ export async function Shell({ actor, children }: { actor: Actor; children: React
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line/70 bg-background/85 px-4 py-3 backdrop-blur-md lg:px-8">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line/70 bg-background/80 px-4 py-3 backdrop-blur-xl lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
-            <BrandMark size="sm" />
-            <p className="truncate font-display text-lg font-semibold">{actor.organizationName}</p>
+            {actor.organizationLogoUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- small owner-uploaded file */
+              <img
+                src={actor.organizationLogoUrl}
+                alt={actor.organizationName}
+                className="h-9 w-auto max-w-44 rounded-lg object-contain"
+              />
+            ) : (
+              <>
+                <BrandMark size="sm" />
+                <p className="truncate font-display text-lg font-semibold">{actor.organizationName}</p>
+              </>
+            )}
           </div>
           <p className="hidden text-sm text-muted lg:block">
             {t("welcome")} <span className="font-semibold text-foreground">{actor.name}</span>
@@ -116,7 +141,7 @@ export async function Shell({ actor, children }: { actor: Actor; children: React
             </div>
           </div>
         </header>
-        <main className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 pb-28 lg:px-8 lg:py-8 lg:pb-12">
+        <main className="animate-rise mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 pb-28 lg:px-8 lg:py-8 lg:pb-12">
           {children}
         </main>
       </div>

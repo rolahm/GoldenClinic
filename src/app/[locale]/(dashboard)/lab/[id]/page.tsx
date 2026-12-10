@@ -50,7 +50,7 @@ export default async function LabOrderPage({ params }: { params: Promise<{ id: s
           <FlaskConical className="size-6" aria-hidden />
         </span>
         <div className="min-w-0 flex-1 basis-48">
-          <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight">
+          <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight lg:text-4xl">
             {t(`work.${order.workType}`)} · {order.patientName}
           </h1>
           <p className="mt-1 text-sm text-muted">

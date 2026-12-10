@@ -15,8 +15,12 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+        <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-4xl">{title}</h1>
+        <span
+          aria-hidden
+          className="mt-2 block h-[3px] w-12 rounded-full bg-linear-to-r from-[#cda452] to-transparent rtl:bg-linear-to-l"
+        />
+        {subtitle ? <p className="mt-2 text-sm text-muted">{subtitle}</p> : null}
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>
@@ -152,12 +156,12 @@ export function Chip({ icon, children }: { icon?: ReactNode; children: ReactNode
 }
 
 const statTones = {
-  gold: "bg-gold-soft text-gold",
-  ok: "bg-ok-soft text-ok",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
-  dental: "bg-dental-soft text-dental",
-  aesthetic: "bg-aesthetic-soft text-aesthetic",
+  gold: "bg-linear-to-br from-[#e8ca84] to-[#b78c38] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_6px_14px_-7px_rgb(148_106_34/0.7)]",
+  ok: "bg-linear-to-br from-[#3e9065] to-[#276b4a] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_-7px_rgb(44_122_84/0.7)]",
+  danger: "bg-linear-to-br from-[#c45a50] to-[#9c3a31] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_-7px_rgb(176_68_58/0.7)]",
+  info: "bg-linear-to-br from-[#7579c0] to-[#50539a] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_-7px_rgb(90_93_166/0.7)]",
+  dental: "bg-linear-to-br from-[#3b93ae] to-[#226177] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_-7px_rgb(43_122_148/0.7)]",
+  aesthetic: "bg-linear-to-br from-[#c46d87] to-[#99435d] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_14px_-7px_rgb(178_85_112/0.7)]",
 };
 
 export function Stat({

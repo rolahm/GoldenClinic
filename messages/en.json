@@ -216,7 +216,10 @@
     "selectTooth": "Tap a tooth to update it or add it to the treatment plan",
     "unsaved": "Unsaved changes",
     "chooseAccount": "Choose your account to continue",
-    "openDay": "Open day"
+    "openDay": "Open day",
+    "orgLogo": "Clinic logo",
+    "removeLogo": "Remove logo",
+    "logoHint": "The logo replaces the built-in mark in the sidebar and the top bar. A wide logo on a dark or transparent background works best: PNG, at least 600px wide."
   },
   "lab": {
     "nav": "Lab",

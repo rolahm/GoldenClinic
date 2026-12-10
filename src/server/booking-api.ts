@@ -4,10 +4,11 @@ import { timingSafeEqual } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { appointments, clinics, departments, memberships, organizations, patients, services, users } from "@/db/schema";
-import { freeSlots } from "@/lib/calendar";
+import { freeSlots, isClosedDate, SLOT_STEP } from "@/lib/calendar";
 import { phoneKey } from "@/lib/phone";
 import { addDays, formatTime, isDay, todayInZone } from "@/lib/time";
 import { createAppointment, listBusy, listClinicians } from "@/server/appointments";
+import { notifyAppointment } from "@/server/whatsapp";
 
 /**
  * What the booking assistant (the WhatsApp flow in n8n) may do: see what can
@@ -159,6 +160,7 @@ function isUuid(value: string) {
 
 /** Free start times on one day, per clinician, least busy first. */
 async function freeByClinician(found: NonNullable<Awaited<ReturnType<typeof bookable>>>, date: string) {
+  if (isClosedDate(date)) return [];
   const zone = found.branch.timezone;
   const busy = await listBusy({ organizationId: found.organization.id, activeClinic: { timezone: zone } }, date);
   if (!busy) return [];
@@ -183,7 +185,30 @@ function dayProblem(date: string, zone: string): BookingApiError | null {
   return null;
 }
 
-/** Start times at which the treatment can be booked in the branch, for `days` days from `date`. */
+const NOON = 12 * 60;
+
+function minutesOf(time: string) {
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+}
+
+/**
+ * Sorted start times folded into stretches: `{ from: "08:00", to: "09:30" }`
+ * means every start time from 08:00 to 09:30 is free.
+ */
+function stretches(times: string[]) {
+  const found: { from: string; to: string }[] = [];
+  for (const time of times) {
+    const last = found[found.length - 1];
+    if (last && minutesOf(time) - minutesOf(last.to) === SLOT_STEP) last.to = time;
+    else found.push({ from: time, to: time });
+  }
+  return found;
+}
+
+/**
+ * When the treatment can start in the branch, for `days` days from `date`.
+ * A patient is asked "morning or evening?", so each day comes split at noon.
+ */
 export async function availability(input: { branchId: string; serviceId: string; date: string; days: number }) {
   const found = await bookable(input.branchId, input.serviceId);
   if (!found) return fail("not_found");
@@ -196,9 +221,21 @@ export async function availability(input: { branchId: string; serviceId: string;
     if (dayProblem(date, found.branch.timezone)) break;
     const perPerson = await freeByClinician(found, date);
     const times = [...new Set(perPerson.flatMap((row) => row.times))].sort();
-    days.push({ date, weekday: weekday(date), times });
+    days.push({
+      date,
+      weekday: weekday(date),
+      closed: isClosedDate(date),
+      morning: stretches(times.filter((time) => minutesOf(time) < NOON)),
+      evening: stretches(times.filter((time) => minutesOf(time) >= NOON)),
+    });
   }
-  return { branch: found.branch.name, service: found.service.name, minutes: found.service.durationMinutes, days };
+  return {
+    branch: found.branch.name,
+    service: found.service.name,
+    minutes: found.service.durationMinutes,
+    everyMinutes: SLOT_STEP,
+    days,
+  };
 }
 
 /**
@@ -264,6 +301,7 @@ export async function bookForPhone(input: {
       if (result.error === "overlap") continue;
       return fail(result.error === "patient_busy" ? "patient_busy" : "invalid");
     }
+    if (!result.already) await notifyAppointment(result.id, "appointment_set");
     return confirmation(result.id, Boolean(result.already));
   }
   return otherTimes();

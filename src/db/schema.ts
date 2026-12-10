@@ -15,6 +15,12 @@ export const organizations = pgTable("organizations", {
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   currency: text("currency").notNull().default("ILS"),
+  /** What the <img> shows: a file under /public for seeded tenants, or /api/org-logo
+   * for uploads. Empty string means the owner removed it; null means never set. */
+  logoUrl: text("logo_url"),
+  logoStorage: text("logo_storage").$type<"blob" | "local">(),
+  logoPathname: text("logo_pathname"),
+  logoContentType: text("logo_content_type"),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
     .defaultNow(),
@@ -262,6 +268,34 @@ export const appointments = pgTable(
     ),
     index("appointments_package").on(table.patientPackageId),
     index("appointments_room_start").on(table.roomId, table.startsAt),
+  ],
+);
+
+/** Every WhatsApp template sent (or tried) for an appointment, so nothing sends twice. */
+export const waMessages = pgTable(
+  "wa_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    appointmentId: uuid("appointment_id")
+      .notNull()
+      .references(() => appointments.id, { onDelete: "cascade" }),
+    template: text("template").$type<"appointment_set" | "appointment_reminder">().notNull(),
+    /** The appointment time the message spoke of; a moved appointment messages again. */
+    startsAt: timestamp("starts_at", { withTimezone: true, mode: "date" }).notNull(),
+    toPhone: text("to_phone").notNull(),
+    status: text("status").$type<"sent" | "failed">().notNull(),
+    error: text("error").notNull().default(""),
+    waMessageId: text("wa_message_id").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("wa_messages_appointment").on(table.appointmentId, table.template),
+    index("wa_messages_org_created").on(table.organizationId, table.createdAt),
   ],
 );
 

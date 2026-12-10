@@ -20,7 +20,17 @@ export const VISIT_EVENT = "gc:visit";
  */
 export const DAY_OPENS = 8 * 60;
 export const DAY_CLOSES = 20 * 60;
-const SLOT_STEP = 15;
+/** Minutes between two start times that can be booked. */
+export const SLOT_STEP = 15;
+
+/** Weekdays with no booking at any branch (0 = Sunday ... 6 = Saturday). The clinics rest on Friday. */
+export const CLOSED_WEEKDAYS = [5];
+
+/** True when `date` (YYYY-MM-DD) falls on a closed weekday. */
+export function isClosedDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return CLOSED_WEEKDAYS.includes(new Date(Date.UTC(year, month - 1, day)).getUTCDay());
+}
 
 /** A stretch of a day (minutes of that day) in which a clinician, and a room if any, is taken. */
 export type Busy = { clinicianMembershipId: string; roomId: string | null; from: number; to: number };

@@ -28,11 +28,13 @@ import {
   unbillPlanItem,
   updatePatientPackage,
 } from "@/server/ledger";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { patientPhotos } from "@/db/schema";
+import { organizations, patientPhotos } from "@/db/schema";
 import { accessPatient, savePatient, type PatientInput } from "@/server/patients";
 import { addRoom, removeRoom } from "@/server/rooms";
 import { addStaff, renameClinic, updateStaff, type StaffInput } from "@/server/staff";
+import { notifyAppointment } from "@/server/whatsapp";
 import { canManageFrontDesk } from "@/lib/permissions";
 
 async function settle(path: string, error?: ErrorCode): Promise<ActionState> {
@@ -106,6 +108,7 @@ export async function bookAction(_prev: ActionState, formData: FormData): Promis
     notes: String(formData.get("notes") || ""),
   });
   if ("error" in result) return result;
+  await notifyAppointment(result.id, "appointment_set");
   // Booked from inside the patient's file: stay there. Otherwise show the day that was booked.
   if (formData.get("returnTo") === "patient") {
     await settle(`/patients/${String(formData.get("patientId") || "")}`);
@@ -494,6 +497,39 @@ export async function renameClinicAction(_prev: ActionState, formData: FormData)
     String(formData.get("name") || ""),
   );
   if ("error" in result) return result;
+  await settle("/staff");
+  return null;
+}
+
+/** The owner sets or removes the organization's logo, shown across the whole app. */
+export async function orgLogoAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await getActor();
+  if (actor.role !== "owner") return { error: "forbidden" };
+  const db = await getDb();
+  if (formData.get("remove")) {
+    // An empty string keeps the seed from putting the default logo back.
+    await db
+      .update(organizations)
+      .set({ logoUrl: "", logoStorage: null, logoPathname: null, logoContentType: null })
+      .where(eq(organizations.id, actor.organizationId));
+    await settle("/staff");
+    return null;
+  }
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { error: "missing" };
+  const problem = inspectImage(file);
+  if (problem) return { error: problem };
+  const id = crypto.randomUUID();
+  const stored = await storeImage(id, file, "logos");
+  await db
+    .update(organizations)
+    .set({
+      logoUrl: `/api/org-logo?v=${id}`,
+      logoStorage: stored.storage,
+      logoPathname: stored.pathname,
+      logoContentType: stored.contentType,
+    })
+    .where(eq(organizations.id, actor.organizationId));
   await settle("/staff");
   return null;
 }

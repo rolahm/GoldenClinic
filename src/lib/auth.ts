@@ -29,6 +29,8 @@ export type Actor = {
   membershipId: string;
   organizationId: string;
   organizationName: string;
+  /** Logo shown instead of the default mark; null when none is set. */
+  organizationLogoUrl: string | null;
   currency: string;
   role: Role;
   /** Main department of someone who treats patients, else null. */
@@ -188,6 +190,7 @@ export async function getActor(): Promise<Actor> {
     membershipId: membership[0]!.id,
     organizationId: org[0]!.id,
     organizationName: org[0]!.name,
+    organizationLogoUrl: org[0]!.logoUrl || null,
     currency: org[0]!.currency,
     role: membership[0]!.role,
     departmentKind: profile[0]?.departmentKind ?? null,

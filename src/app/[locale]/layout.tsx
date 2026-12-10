@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist, Heebo, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Cormorant_Garamond, El_Messiri, Frank_Ruhl_Libre, Geist, Heebo, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -22,6 +22,20 @@ const hebrew = Heebo({
 const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist",
+  display: "swap",
+});
+
+// Arabic display face for the wordmark and page titles.
+const arabicDisplay = El_Messiri({
+  subsets: ["arabic"],
+  variable: "--font-arabic-display",
+  display: "swap",
+});
+
+// Hebrew display face for the wordmark and page titles.
+const hebrewDisplay = Frank_Ruhl_Libre({
+  subsets: ["hebrew"],
+  variable: "--font-hebrew-display",
   display: "swap",
 });
 
@@ -66,7 +80,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={direction(locale)}
-      className={`${arabic.variable} ${hebrew.variable} ${geist.variable} ${serif.variable} h-full antialiased`}
+      className={`${arabic.variable} ${hebrew.variable} ${geist.variable} ${serif.variable} ${arabicDisplay.variable} ${hebrewDisplay.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground">{body}</body>
     </html>

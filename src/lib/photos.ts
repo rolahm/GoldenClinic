@@ -12,11 +12,11 @@ export function inspectImage(file: File) {
   return null;
 }
 
-export async function storeImage(id: string, file: File) {
+export async function storeImage(id: string, file: File, prefix = "patients") {
   const bytes = Buffer.from(await file.arrayBuffer());
   if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
     const { put } = await import("@vercel/blob");
-    const blob = await put(`patients/${id}`, bytes, {
+    const blob = await put(`${prefix}/${id}`, bytes, {
       access: "private",
       contentType: file.type,
     });
