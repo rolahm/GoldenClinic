@@ -1,5 +1,5 @@
 const shape =
-  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] disabled:pointer-events-none disabled:opacity-60 active:translate-y-px";
+  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] disabled:pointer-events-none disabled:opacity-60 active:translate-y-px active:scale-[0.98]";
 
 const sizes = {
   md: "min-h-10 rounded-xl px-4 py-2 text-sm",
@@ -24,7 +24,7 @@ export function btn(tone: ButtonTone = "primary", size: keyof typeof sizes = "md
 }
 
 const control =
-  "w-full border border-line bg-card text-foreground outline-none transition-all duration-200 placeholder:text-faint hover:border-[#d8c9ab] focus:border-gold-bright focus:ring-4 focus:ring-gold-bright/15 focus:shadow-[0_2px_10px_-2px_rgb(148_106_34/0.18)]";
+  "w-full border border-line bg-card text-foreground outline-none transition duration-200 placeholder:text-faint hover:border-[#d8c9ab] focus:border-gold-bright focus:ring-4 focus:ring-gold-bright/15 focus:shadow-[0_2px_10px_-2px_rgb(148_106_34/0.18)]";
 
 export const controlClass = `${control} min-h-10 rounded-xl px-3 py-2 text-sm`;
 
@@ -35,7 +35,7 @@ export const controlLargeClass = `${control} min-h-12 rounded-2xl px-4 py-2 text
 export const searchClass = `${control} min-h-12 rounded-2xl py-2 ps-12 pe-12 text-sm shadow-soft`;
 
 export const iconButtonClass =
-  "grid size-8 shrink-0 place-items-center rounded-lg bg-gold-soft text-gold transition-all duration-200 hover:bg-[#efdfba] hover:shadow-[0_4px_10px_-4px_rgb(148_106_34/0.4)]";
+  "grid size-8 shrink-0 place-items-center rounded-lg bg-gold-soft text-gold transition duration-200 hover:bg-[#efdfba] hover:shadow-[0_4px_10px_-4px_rgb(148_106_34/0.4)]";
 
 export const buttonClass = btn("primary");
 export const ghostClass = btn("ghost");
