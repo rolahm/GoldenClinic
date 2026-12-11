@@ -201,6 +201,7 @@ export async function listSchedule(
     eq(appointments.clinicId, actor.activeClinic.id),
     gte(appointments.startsAt, start),
     lt(appointments.startsAt, end),
+    ne(appointments.status, "cancelled"),
   ];
   if (actor.role === "clinician") {
     filters.push(eq(appointments.clinicianMembershipId, actor.membershipId));
