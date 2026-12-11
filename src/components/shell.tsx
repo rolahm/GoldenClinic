@@ -94,7 +94,7 @@ export async function Shell({ actor, children }: { actor: Actor; children: React
           </div>
           <SignOut
             label={t("signOut")}
-            className="grid size-9 shrink-0 place-items-center rounded-xl text-[#cfc2ae] transition hover:bg-white/10 hover:text-white"
+            className="grid size-9 shrink-0 place-items-center rounded-xl text-gold-dim transition hover:bg-white/10 hover:text-white"
           >
             <LogOut className="size-[18px] rtl:-scale-x-100" aria-hidden />
           </SignOut>

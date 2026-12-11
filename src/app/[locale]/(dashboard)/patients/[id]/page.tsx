@@ -544,12 +544,12 @@ export default async function PatientPage({
             }`}
           >
             <div>
-              <p className="text-xs font-medium text-[#cfc2ae]">{t("due")}</p>
-              <p className={`tabular text-3xl leading-tight font-semibold ${balance.balance > 0 ? "text-[#f0cf88]" : ""}`}>
+              <p className="text-xs font-medium text-gold-dim">{t("due")}</p>
+              <p className={`tabular text-3xl leading-tight font-semibold ${balance.balance > 0 ? "text-gold-glow" : ""}`}>
                 {price(balance.balance)}
               </p>
               {billedByKind.length === 0 ? (
-                <p className="tabular mt-1 text-xs text-[#cfc2ae]">
+                <p className="tabular mt-1 text-xs text-gold-dim">
                   {t("charges")} {price(balance.charges)} · {t("paid")} {price(balance.payments)}
                 </p>
               ) : null}
@@ -558,7 +558,7 @@ export default async function PatientPage({
             {billedByKind.length > 0 ? (
               <table className="tabular w-full basis-full border-t border-white/10 text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="text-[#cfc2ae] *:pt-3 *:pb-1 *:font-medium">
+                  <tr className="text-gold-dim *:pt-3 *:pb-1 *:font-medium">
                     <th scope="col" className="text-start">{t("department")}</th>
                     <th scope="col" className="text-end">{t("charges")}</th>
                     <th scope="col" className="text-end">{t("paid")}</th>
@@ -577,7 +577,7 @@ export default async function PatientPage({
                                 ? "bg-[#9fd3e3]"
                                 : section.kind === "aesthetic"
                                   ? "bg-[#f0b4c4]"
-                                  : "bg-[#cfc2ae]"
+                                  : "bg-gold-dim"
                             }`}
                           />
                           {t(section.kind)}
@@ -585,7 +585,7 @@ export default async function PatientPage({
                       </th>
                       <td className="text-end">{price(section.charged)}</td>
                       <td className="text-end">{price(section.paid)}</td>
-                      <td className={`text-end font-semibold ${section.left > 0 ? "text-[#f0cf88]" : "text-[#cfc2ae]"}`}>
+                      <td className={`text-end font-semibold ${section.left > 0 ? "text-gold-glow" : "text-gold-dim"}`}>
                         {price(section.left)}
                       </td>
                     </tr>
@@ -596,7 +596,7 @@ export default async function PatientPage({
                     <th scope="row" className="text-start">{t("grandTotal")}</th>
                     <td className="text-end">{price(balance.charges)}</td>
                     <td className="text-end">{price(balance.payments)}</td>
-                    <td className={`text-end ${balance.balance > 0 ? "text-[#f0cf88]" : ""}`}>{price(balance.balance)}</td>
+                    <td className={`text-end ${balance.balance > 0 ? "text-gold-glow" : ""}`}>{price(balance.balance)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -1303,7 +1303,7 @@ function VisitGroup({
   const now = new Date();
   return (
     <div>
-      {title ? <h3 className="mb-2 text-xs font-semibold tracking-wide text-faint uppercase">{title}</h3> : null}
+      {title ? <h3 className="mb-2 text-xs font-semibold text-faint">{title}</h3> : null}
       <ul className={`grid items-start gap-2 ${wide ? "lg:grid-cols-2" : ""}`}>
         {visits.map((visit) => (
           <li key={visit.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line p-3">

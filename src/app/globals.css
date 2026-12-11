@@ -12,6 +12,8 @@
   --gold: #946a22;
   --gold-bright: #cda452;
   --gold-soft: #f5ead2;
+  --gold-dim: #cfc2ae;
+  --gold-glow: #f0cf88;
   --ink: #221912;
   --ink-soft: #33271c;
   --danger: #b0443a;
@@ -37,6 +39,8 @@
   --color-gold: var(--gold);
   --color-gold-bright: var(--gold-bright);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-dim: var(--gold-dim);
+  --color-gold-glow: var(--gold-glow);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-danger: var(--danger);
@@ -73,12 +77,14 @@
 }
 
 html {
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   scrollbar-width: thin;
   scrollbar-color: #d8c9ab transparent;
 }
 
 body {
+  overflow-x: clip;
   background:
     radial-gradient(1100px 420px at 85% -120px, #f8f0dd 0%, transparent 70%),
     radial-gradient(900px 480px at -10% 108%, #f6f3ec 0%, transparent 65%),

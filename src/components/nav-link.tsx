@@ -6,7 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 const variants = {
   side: {
     base: "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 [&>svg]:size-[18px]",
-    idle: "text-[#cfc2ae] hover:bg-white/5 hover:text-white",
+    idle: "text-gold-dim hover:bg-white/5 hover:text-white",
     active:
       "bg-linear-to-b from-[#dbb76c] to-[#c49a45] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_6px_16px_-8px_rgb(205_164_82/0.9)]",
   },

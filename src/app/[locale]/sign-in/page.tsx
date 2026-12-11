@@ -101,7 +101,7 @@ async function Frame({ children }: { children: ReactNode }) {
         </div>
         <div>
           <p className="max-w-md bg-linear-to-br from-[#f3d994] via-[#e3bd6b] to-[#c49a45] bg-clip-text font-display text-5xl leading-[1.15] font-semibold text-transparent">{meta("title")}</p>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-[#cfc2ae]">{meta("description")}</p>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-gold-dim">{meta("description")}</p>
           <div className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2">
               <Stethoscope className="size-4 text-[#9fd3e3]" aria-hidden />
